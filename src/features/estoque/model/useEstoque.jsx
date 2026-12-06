@@ -26,7 +26,7 @@ export function useEstoque({ aoAtualizarIndicadores }) {
   }, [])
 
   const abaixoDoLimite = useMemo(
-    () => estoque.filter((item) => item.ativo && item.saldo < item.limite),
+    () => estoque.filter((item) => item.ativo && item.alertaAtivo !== false && item.saldo < item.limite),
     [estoque],
   )
 
