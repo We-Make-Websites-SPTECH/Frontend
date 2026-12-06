@@ -6,6 +6,13 @@ const formatoDataHora = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit',
 })
 
+const formatoDataHoraCurta = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 function paraData(valor) {
   // Jackson pode serializar LocalDateTime como lista [ano, mes, dia, hora, minuto, ...].
   if (Array.isArray(valor)) {
@@ -28,6 +35,20 @@ export function formatarDataHora(valor) {
   }
 
   return formatoDataHora.format(data).replace(', ', ' às ')
+}
+
+export function formatarDataHoraCurta(valor) {
+  if (!valor) {
+    return '—'
+  }
+
+  const data = paraData(valor)
+
+  if (Number.isNaN(data.getTime())) {
+    return String(valor)
+  }
+
+  return formatoDataHoraCurta.format(data)
 }
 
 export function hojeISO() {

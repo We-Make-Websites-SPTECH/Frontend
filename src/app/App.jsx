@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { useEstoque } from '../features/estoque/model/useEstoque.jsx'
+import { useHistoricoEstoque } from '../features/estoque/model/useHistoricoEstoque'
 import { marcarNotificado, precisaNotificar } from '../features/estoque/model/notificacaoDiaria'
 import { baixarRelatorioCompras } from '../features/estoque/model/relatorioCompras'
 import { NotificacoesEstoque } from '../features/estoque/ui/NotificacoesEstoque'
@@ -100,7 +101,11 @@ function Painel({ usuario, aoSair }) {
   const indicadoresModel = useIndicadores(
     pagina === 'indicadores' || pagina === 'estoque',
   )
-  const estoqueModel = useEstoque({ aoAtualizarIndicadores: indicadoresModel.recarregar })
+  const historicoModel = useHistoricoEstoque({ ativo: pagina === 'estoque' })
+  const estoqueModel = useEstoque({
+    aoAtualizarIndicadores: indicadoresModel.recarregar,
+    aoAtualizarHistorico: historicoModel.recarregarHistorico,
+  })
   const cardapioModel = useCardapio({ avisar: estoqueModel.avisar })
   const vendasModel = useVendas({
     itens: cardapioModel.itens,
@@ -233,6 +238,7 @@ function Painel({ usuario, aoSair }) {
         {pagina === 'estoque' && (
           <EstoquePage
             {...estoqueModel}
+            {...historicoModel}
             filtro={filtroEstoque}
             setFiltro={setFiltroEstoque}
             indicadores={indicadoresModel.indicadores}

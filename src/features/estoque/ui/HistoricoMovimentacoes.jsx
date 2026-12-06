@@ -1,26 +1,6 @@
 import { Clock } from 'lucide-react'
-import { formatar } from '../../../shared/lib/formatar'
-import { historicoMock } from '../model/historicoMock'
+import { formatarDataHoraCurta } from '../../auditoria/model/formato'
 import styles from '../../../pages/estoque/style.module.css'
-
-const formatoData = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-function sinalDoTipo(tipo) {
-  if (tipo === 'Entrada') {
-    return '+'
-  }
-
-  if (tipo === 'Saída') {
-    return '−'
-  }
-
-  return '='
-}
 
 function ItemHistorico({ item, oculto = false }) {
   return (
@@ -28,21 +8,29 @@ function ItemHistorico({ item, oculto = false }) {
       className={`${styles.historicoItem} ${oculto ? styles.historicoCopia : ''}`}
       aria-hidden={oculto || undefined}
     >
-      <b>{item.usuario}</b>{' '}
-      <span className={styles.historicoAcao}>{item.tipo}</span>{' '}
-      {item.insumo}{' '}
+      <b>{item.usuarioNome || 'Usuário'}</b>{' '}
       <span className={styles.historicoDetalhe}>
-        {sinalDoTipo(item.tipo)}
-        {formatar(item.quantidade)} {item.unidade} · {item.motivo} ·{' '}
-        {formatoData.format(new Date(item.dataHora))}
+        {item.descricao || 'Movimentação de estoque'} ·{' '}
+        {formatarDataHoraCurta(item.dataHora)}
       </span>
     </span>
   )
 }
 
-function HistoricoMovimentacoes() {
-  if (!historicoMock.length) {
-    return null
+function HistoricoMovimentacoes({
+  historico = [],
+  carregando = false,
+  erro = '',
+  aoRecarregar,
+}) {
+  const temItens = historico.length > 0
+
+  let mensagem = 'Nenhuma movimentação registrada hoje'
+
+  if (carregando) {
+    mensagem = 'Carregando movimentações...'
+  } else if (erro) {
+    mensagem = 'Não foi possível carregar o histórico.'
   }
 
   return (
@@ -54,19 +42,31 @@ function HistoricoMovimentacoes() {
         <Clock size={15} />
         Histórico
       </span>
-      <div className={styles.historicoJanela} tabIndex={0}>
-        <div
-          className={styles.historicoTrilho}
-          style={{ animationDuration: `${historicoMock.length * 7}s` }}
-        >
-          {historicoMock.map((item) => (
-            <ItemHistorico key={item.id} item={item} />
-          ))}
-          {historicoMock.map((item) => (
-            <ItemHistorico key={`copia-${item.id}`} item={item} oculto />
-          ))}
+
+      {temItens ? (
+        <div className={styles.historicoJanela} tabIndex={0}>
+          <div
+            className={styles.historicoTrilho}
+            style={{ animationDuration: `${historico.length * 7}s` }}
+          >
+            {historico.map((item) => (
+              <ItemHistorico key={item.id} item={item} />
+            ))}
+            {historico.map((item) => (
+              <ItemHistorico key={`copia-${item.id}`} item={item} oculto />
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className={styles.historicoVazio} role="status">
+          <span>{mensagem}</span>
+          {erro && !carregando && aoRecarregar && (
+            <button type="button" className={styles.botaoTexto} onClick={aoRecarregar}>
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

@@ -8,7 +8,7 @@ import {
 import FormularioInsumo from '../ui/FormularioInsumo'
 import FormularioMovimento from '../ui/FormularioMovimento'
 
-export function useEstoque({ aoAtualizarIndicadores }) {
+export function useEstoque({ aoAtualizarIndicadores, aoAtualizarHistorico }) {
   const [estoque, setEstoque] = useState([])
   const [carregado, setCarregado] = useState(false)
   const [painel, setPainel] = useState(null)
@@ -114,6 +114,7 @@ export function useEstoque({ aoAtualizarIndicadores }) {
     try {
       const resposta = await registrarMovimentacao(dados)
       aoAtualizarIndicadores()
+      aoAtualizarHistorico?.()
       await carregarEstoque()
 
       const mensagemPadrao = {
