@@ -23,6 +23,10 @@ function Estoque({
   abrirNovoInsumo,
   editarInsumo,
   desativarInsumo,
+  historico,
+  carregandoHistorico,
+  erroHistorico,
+  recarregarHistorico,
   filtro,
   setFiltro,
 }) {
@@ -65,7 +69,12 @@ function Estoque({
 
   return (
     <section className={styles.conteudo}>
-      <HistoricoMovimentacoes />
+      <HistoricoMovimentacoes
+        historico={historico}
+        carregando={carregandoHistorico}
+        erro={erroHistorico}
+        aoRecarregar={recarregarHistorico}
+      />
 
       <div className={styles.cabecalhoPagina}>
         <div>

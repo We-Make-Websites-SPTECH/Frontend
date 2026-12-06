@@ -380,7 +380,7 @@
   color: var(--statusNormal, #27815d);
 }
 
-/* Ticker de histórico recente (dados mockados por enquanto) */
+/* Ticker de histórico recente (auditoria do dia) */
 .historico {
   display: flex;
   align-items: center;
@@ -446,6 +446,21 @@
 
 .historicoDetalhe {
   color: var(--secundario);
+}
+
+.historicoVazio {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--secundario);
+  font-size: 12px;
+}
+
+.historicoVazio .botaoTexto {
+  flex-shrink: 0;
+  color: var(--primaria);
 }
 
 @keyframes historicoRolagem {
