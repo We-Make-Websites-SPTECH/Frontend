@@ -60,7 +60,7 @@ function Estoque({
     if (item.saldo < item.limite) {
       return { classe: styles.statusBaixo, texto: 'Estoque baixo' }
     }
-    return { classe: styles.statusNormal, texto: 'Normal' }
+    return { classe: styles.statusNormal, texto: 'Ativo' }
   }
 
   return (
