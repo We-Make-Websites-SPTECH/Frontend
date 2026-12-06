@@ -79,8 +79,9 @@ function gravarMetadados(id, insumo) {
   localStorage.setItem(CHAVE_METADADOS, JSON.stringify(metadados))
 }
 
-function paraInsumo(dto) {
+function paraInsumo(dto, alerta) {
   const metadados = lerMetadados()[dto.id] || {}
+  const temAlerta = Boolean(alerta)
 
   return {
     id: dto.id,
@@ -89,16 +90,24 @@ function paraInsumo(dto) {
     saldo: paraNumero(dto.saldo),
     perda: paraNumero(dto.percentualPerda),
     ativo: dto.ativo !== false,
-    limite: paraNumero(metadados.limite),
+    limite: temAlerta ? paraNumero(alerta.quantidadeMinima) : paraNumero(metadados.limite),
+    alertaAtivo: temAlerta ? alerta.ativo !== false : true,
     fornecedor: metadados.fornecedor || '',
     contato: metadados.contato || '',
   }
 }
 
 export async function listarInsumos() {
-  const insumos = (await apiFetch('/insumo')) || []
+  const [insumos, alertas] = await Promise.all([
+    apiFetch('/insumo').then((res) => res || []),
+    apiFetch('/alertas').then((res) => res || []).catch(() => []),
+  ])
 
-  return insumos.map(paraInsumo)
+  const alertasPorInsumo = new Map(
+    alertas.map((alerta) => [alerta.insumoId, alerta]),
+  )
+
+  return insumos.map((dto) => paraInsumo(dto, alertasPorInsumo.get(dto.id)))
 }
 
 export async function salvarInsumo(insumo) {
@@ -122,9 +131,18 @@ export async function salvarInsumo(insumo) {
         }),
       })
 
+      let alertaSalvo = null
+      const limite = paraNumero(insumo.limite, -1)
+      if (limite >= 0) {
+      alertaSalvo = await apiFetch(`/alertas/${resposta.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ quantidadeMinima: limite }),
+    })
+  }
+
   gravarMetadados(resposta.id, insumo)
 
-  return paraInsumo(resposta)
+  return paraInsumo(resposta, alertaSalvo)
 }
 
 function motivoDaApi(motivo) {
