@@ -4,10 +4,12 @@ import { useEstoque } from '../features/estoque/model/useEstoque.jsx'
 import { marcarNotificado, precisaNotificar } from '../features/estoque/model/notificacaoDiaria'
 import { baixarRelatorioCompras } from '../features/estoque/model/relatorioCompras'
 import { NotificacoesEstoque } from '../features/estoque/ui/NotificacoesEstoque'
+import { useAuditoria } from '../features/auditoria/model/useAuditoria'
 import { useCardapio } from '../features/cardapio/model/useCardapio.jsx'
 import { useVendas } from '../features/vendas/model/useVendas'
 import { useIndicadores } from '../features/dashboard/model/useIndicadores'
 import { ModalReceita } from '../features/vendas/ui/ModalReceita'
+import AuditoriaPage from '../pages/auditoriaPage'
 import CardapioPage from '../pages/cardapioPage'
 import EstoquePage from '../pages/estoquePage'
 import IndicadoresPage from '../pages/indicadoresPage'
@@ -106,6 +108,7 @@ function Painel({ usuario, aoSair }) {
     aoAtualizarIndicadores: indicadoresModel.recarregar,
     ativo: pagina === 'vendas',
   })
+  const auditoriaModel = useAuditoria({ ativo: pagina === 'auditoria' })
 
   const nomeExibido = formatarNome(usuario.nome) || 'Usuário'
 
@@ -170,6 +173,14 @@ function Painel({ usuario, aoSair }) {
           onClick={() => navegarPara('indicadores')}
         >
           Indicadores
+        </button>
+
+        <small className={styles.rotuloMenu}>ADMINISTRAÇÃO</small>
+        <button
+          className={pagina === 'auditoria' ? styles.itemAtivo : ''}
+          onClick={() => navegarPara('auditoria')}
+        >
+          Auditoria
         </button>
 
         <div className={styles.perfil}>
@@ -248,6 +259,9 @@ function Painel({ usuario, aoSair }) {
             {...indicadoresModel}
             tema={escuro ? 'escuro' : 'claro'}
           />
+        )}
+        {pagina === 'auditoria' && (
+          <AuditoriaPage {...auditoriaModel} />
         )}
       </main>
 
