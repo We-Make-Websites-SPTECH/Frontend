@@ -171,14 +171,25 @@ function Painel({ usuario, aoSair }) {
         <header className={styles.barraSuperior}>
           <span>{paginaAtual === 'usuarios' ? 'Administração de usuários' : 'Controle de estoque'}</span>
           <div className={styles.acoesTopo}>
-            {paginaAtual !== 'usuarios' && (
-              <button className={styles.botaoNotificacao} type="button" onClick={() => setNotificacoesAbertas(true)}
-                aria-label={estoqueModel.abaixoDoLimite.length ? `Notificações: ${estoqueModel.abaixoDoLimite.length} itens abaixo do limite` : 'Notificações de estoque'}
-                aria-haspopup="dialog" title="Notificações de estoque">
-                <Bell size={18} />
-                {estoqueModel.abaixoDoLimite.length > 0 && <span className={styles.contadorNotificacao} aria-hidden="true">{estoqueModel.abaixoDoLimite.length}</span>}
-              </button>
-            )}
+            <button
+  className={styles.botaoNotificacao}
+  type="button"
+  onClick={() => setNotificacoesAbertas(true)}
+  aria-label={
+    estoqueModel.abaixoDoLimite.length
+      ? `Notificações: ${estoqueModel.abaixoDoLimite.length} itens abaixo do limite`
+      : 'Notificações de estoque'
+  }
+  aria-haspopup="dialog"
+  title="Notificações de estoque"
+>
+  <Bell size={18} />
+  {estoqueModel.abaixoDoLimite.length > 0 && (
+    <span className={styles.contadorNotificacao} aria-hidden="true">
+      {estoqueModel.abaixoDoLimite.length}
+    </span>
+  )}
+</button>
             <button className={styles.botaoTema} onClick={() => setEscuro(!escuro)} aria-label="Tema escuro" aria-pressed={escuro}
               title={escuro ? 'Ativar tema claro' : 'Ativar tema escuro'}>
               {escuro ? <Sun size={18} /> : <Moon size={18} />}
@@ -236,7 +247,7 @@ function Painel({ usuario, aoSair }) {
           aoSalvar={(variacao) => vendasModel.atualizarVariacoes(vendasModel.itemModal, [...(vendasModel.variacoes[vendasModel.itemModal] || []), variacao])}
         />
       )}
-      {notificacoesAbertas && paginaAtual !== 'usuarios' && (
+      {notificacoesAbertas && (
         <NotificacoesEstoque itens={estoqueModel.abaixoDoLimite} aoFechar={() => setNotificacoesAbertas(false)}
           aoVerEstoque={() => { setNotificacoesAbertas(false); setFiltroEstoque('Abaixo do limite'); setPagina('estoque') }}
           aoExportar={() => { if (baixarRelatorioCompras(estoqueModel.abaixoDoLimite)) estoqueModel.avisar('Relatório de compras exportado.') }} />
