@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evidências E2E | Primarella</title>
+<style>
+  :root {
+    --verde: #104547; --vermelho: #ae2f2b; --fundo: #f0eee4;
+    --superficie: #fffdf5; --texto: #104547; --secundario: #5a7070;
+    --borda: #d1d5ca; --ok: #27815d; --alerta: #c9433e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { background: var(--verde); color: #fffdf5; padding: 30px 34px; }
+  header small { letter-spacing: .14em; font-weight: 700; opacity: .8; }
+  header h1 { margin: 8px 0 6px; font-size: 30px; }
+  header p { margin: 0; opacity: .85; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .card {
+    background: var(--superficie); border: 1px solid var(--borda);
+    border-radius: 14px; padding: 16px;
+  }
+  .card small { color: var(--secundario); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+  .card strong { display: block; margin-top: 8px; font-size: 28px; }
+  .barra { height: 10px; margin: 22px 0 8px; background: #ddd8c9; border-radius: 999px; overflow: hidden; }
+  .barra span { display: block; height: 100%; background: var(--ok); }
+  .barra-label { color: var(--secundario); font-size: 13px; margin: 0 0 22px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 19px; margin: 0 0 12px; }
+  table {
+    width: 100%; border-collapse: collapse; background: var(--superficie);
+    border: 1px solid var(--borda); border-radius: 12px; overflow: hidden;
+  }
+  th, td { padding: 12px; border-bottom: 1px solid var(--borda); text-align: left; font-size: 14px; }
+  th { background: #e7e4d8; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  .status { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .status.ok { background: #d9f0e4; color: var(--ok); }
+  .status.falha { background: #f7dcdb; color: var(--alerta); }
+  .link { color: var(--vermelho); font-weight: 700; }
+  .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .painel {
+    background: var(--superficie); border: 1px solid var(--borda);
+    border-radius: 14px; padding: 18px;
+  }
+  .painel ul { margin: 0; padding-left: 4px; list-style: none; }
+  .painel li { padding: 6px 0; color: var(--ok); font-weight: 600; }
+  .galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .print {
+    background: var(--superficie); border: 1px solid var(--borda);
+    border-radius: 12px; overflow: hidden; text-decoration: none; color: var(--texto);
+  }
+  .print img { width: 100%; display: block; border-bottom: 1px solid var(--borda); }
+  .print span { display: block; padding: 9px 11px; font-size: 12px; font-weight: 600; }
+  footer { margin-top: 28px; display: flex; gap: 16px; flex-wrap: wrap; }
+  footer a {
+    background: var(--vermelho); color: #fffdf5; text-decoration: none;
+    font-weight: 700; padding: 11px 16px; border-radius: 9px;
+  }
+  @media (max-width: 900px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    .duas-colunas, .galeria { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <small>PRIMARELLA · QUALIDADE</small>
+  <h1>Evidências dos testes E2E</h1>
+  <p>Relatório gerado em 07/12/2026, 18:30:42</p>
+</header>
+<main>
+  <div class="cards">
+    <div class="card"><small>Testes</small><strong>3</strong></div>
+    <div class="card"><small>Aprovados</small><strong>3</strong></div>
+    <div class="card"><small>Falhas</small><strong>0</strong></div>
+    <div class="card"><small>Taxa de sucesso</small><strong>100%</strong></div>
+    <div class="card"><small>Duração</small><strong>24.0s</strong></div>
+    <div class="card"><small>Evidências</small><strong>5 prints</strong></div>
+  </div>
+
+  <div class="barra"><span style="width: 100%"></span></div>
+  <p class="barra-label">3 de 3 testes aprovados · 3 vídeos gravados</p>
+
+  <section>
+    <h2>Resultados por teste</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Teste</th><th>Arquivo</th><th>Status</th><th>Duração</th><th>Vídeo</th></tr>
+      </thead>
+      <tbody>
+  <tr>
+    <td>1</td>
+    <td>login e listagem de estoque</td>
+    <td>estoque.spec.js</td>
+    <td><span class="status ok">
+      Aprovado
+    </span></td>
+    <td>5.0 s</td>
+    <td><a class="link" href="videos/01-login-e-listagem-de-estoque.webm" target="_blank">Ver vídeo</a></td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>fluxo de estoque: cadastrar, movimentar e atualizar listagem</td>
+    <td>fluxo-estoque.spec.js</td>
+    <td><span class="status ok">
+      Aprovado
+    </span></td>
+    <td>15.7 s</td>
+    <td><a class="link" href="videos/02-fluxo-de-estoque-cadastrar-movimentar-e-atualizar-listagem.webm" target="_blank">Ver vídeo</a></td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>login com credenciais inválidas exibe mensagem de erro</td>
+    <td>login-invalido.spec.js</td>
+    <td><span class="status ok">
+      Aprovado
+    </span></td>
+    <td>3.3 s</td>
+    <td><a class="link" href="videos/03-login-com-credenciais-invalidas-exibe-mensagem-de-erro.webm" target="_blank">Ver vídeo</a></td>
+  </tr></tbody>
+    </table>
+  </section>
+
+  <section class="duas-colunas">
+    <div class="painel">
+      <h2>Cobertura funcional</h2>
+      <ul><li>✓ Login com credenciais válidas</li><li>✓ Listagem de estoque</li><li>✓ Cadastro de insumo</li><li>✓ Busca de insumo</li><li>✓ Movimentação de entrada (estoque)</li><li>✓ Listagem atualizada e persistência</li><li>✓ Logout</li><li>✓ Login com credenciais inválidas (cenário negativo)</li></ul>
+    </div>
+    <div class="painel">
+      <h2>Como reproduzir</h2>
+      <p><code>npm run test:e2e:evidencias</code></p>
+      <p>Depois abra <code>evidencias/kpis.html</code>.</p>
+      <p>O relatório interativo do Playwright, com vídeos e traces, fica em
+        <code>playwright-report/index.html</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Prints das etapas</h2>
+    <div class="galeria">
+  <a class="print" href="prints/01-novo-insumo.png" target="_blank">
+    <img src="prints/01-novo-insumo.png" alt="Print 1: 01-novo-insumo.png" loading="lazy" />
+    <span>01-novo-insumo</span>
+  </a>
+  <a class="print" href="prints/02-insumo-na-lista.png" target="_blank">
+    <img src="prints/02-insumo-na-lista.png" alt="Print 2: 02-insumo-na-lista.png" loading="lazy" />
+    <span>02-insumo-na-lista</span>
+  </a>
+  <a class="print" href="prints/03-busca.png" target="_blank">
+    <img src="prints/03-busca.png" alt="Print 3: 03-busca.png" loading="lazy" />
+    <span>03-busca</span>
+  </a>
+  <a class="print" href="prints/04-saldo-atualizado.png" target="_blank">
+    <img src="prints/04-saldo-atualizado.png" alt="Print 4: 04-saldo-atualizado.png" loading="lazy" />
+    <span>04-saldo-atualizado</span>
+  </a>
+  <a class="print" href="prints/05-login-invalido.png" target="_blank">
+    <img src="prints/05-login-invalido.png" alt="Print 5: 05-login-invalido.png" loading="lazy" />
+    <span>05-login-invalido</span>
+  </a></div>
+  </section>
+
+  <footer>
+    <a href="../playwright-report/index.html" target="_blank">Abrir relatório do Playwright</a>
+    <a href="videos/" target="_blank">Pasta de vídeos</a>
+  </footer>
+</main>
+</body>
+</html>
