@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, LogOut, Menu, Moon, Sun, Users, X } from 'lucide-react'
 import { useEstoque } from '../features/estoque/model/useEstoque.jsx'
+import { useHistoricoEstoque } from '../features/estoque/model/useHistoricoEstoque'
 import { marcarNotificado, precisaNotificar } from '../features/estoque/model/notificacaoDiaria'
 import { baixarRelatorioCompras } from '../features/estoque/model/relatorioCompras'
 import { NotificacoesEstoque } from '../features/estoque/ui/NotificacoesEstoque'
+import { useAuditoria } from '../features/auditoria/model/useAuditoria'
 import { useCardapio } from '../features/cardapio/model/useCardapio.jsx'
 import { useVendas } from '../features/vendas/model/useVendas'
 import { useIndicadores } from '../features/dashboard/model/useIndicadores'
 import { ModalReceita } from '../features/vendas/ui/ModalReceita'
+import AuditoriaPage from '../pages/auditoriaPage'
 import CardapioPage from '../pages/cardapioPage'
 import EstoquePage from '../pages/estoquePage'
 import IndicadoresPage from '../pages/indicadoresPage'
@@ -88,8 +91,14 @@ function Painel({ usuario, aoSair }) {
       ?.setAttribute('content', escuro ? '#10191d' : '#f0eee4')
   }, [escuro])
 
-  const indicadoresModel = useIndicadores(pagina === 'indicadores' || pagina === 'estoque')
-  const estoqueModel = useEstoque({ aoAtualizarIndicadores: indicadoresModel.recarregar })
+  const indicadoresModel = useIndicadores(
+    pagina === 'indicadores' || pagina === 'estoque',
+  )
+  const historicoModel = useHistoricoEstoque({ ativo: pagina === 'estoque' })
+  const estoqueModel = useEstoque({
+    aoAtualizarIndicadores: indicadoresModel.recarregar,
+    aoAtualizarHistorico: historicoModel.recarregarHistorico,
+  })
   const cardapioModel = useCardapio({ avisar: estoqueModel.avisar })
   const vendasModel = useVendas({
     itens: cardapioModel.itens,
@@ -97,6 +106,7 @@ function Painel({ usuario, aoSair }) {
     aoAtualizarIndicadores: indicadoresModel.recarregar,
     ativo: pagina === 'vendas',
   })
+  const auditoriaModel = useAuditoria({ ativo: pagina === 'auditoria' })
 
   const nomeExibido = formatarNome(usuario.nome) || 'Usuário'
   const administrador = ehAdministrador(usuario.cargos)
@@ -130,14 +140,25 @@ function Painel({ usuario, aoSair }) {
         <button className={pagina === 'vendas' ? styles.itemAtivo : ''} onClick={() => navegarPara('vendas')}>Registrar vendas</button>
         <button className={pagina === 'indicadores' ? styles.itemAtivo : ''} onClick={() => navegarPara('indicadores')}>Indicadores</button>
 
-        {administrador && (
-          <>
-            <small className={styles.rotuloMenu}>ADMINISTRAÇÃO</small>
-            <button className={pagina === 'usuarios' ? styles.itemAtivo : ''} onClick={() => navegarPara('usuarios')}>
-              <Users size={17} /> Usuários
-            </button>
-          </>
-        )}
+        
+<small className={styles.rotuloMenu}>ADMINISTRAÇÃO</small>
+
+{administrador && (
+  <button
+    className={pagina === 'usuarios' ? styles.itemAtivo : ''}
+    onClick={() => navegarPara('usuarios')}
+  >
+    Usuários
+  </button>
+)}
+
+<button
+  className={pagina === 'auditoria' ? styles.itemAtivo : ''}
+  onClick={() => navegarPara('auditoria')}
+>
+  Auditoria
+</button>
+
 
         <div className={styles.perfil}>
           <span>{iniciaisDoNome(nomeExibido)}</span>
@@ -165,13 +186,43 @@ function Painel({ usuario, aoSair }) {
           </div>
         </header>
 
-        {pagina === 'estoque' && <EstoquePage {...estoqueModel} filtro={filtroEstoque} setFiltro={setFiltroEstoque}
-          indicadores={indicadoresModel.indicadores} carregandoIndicadores={indicadoresModel.carregando}
-          erroIndicadores={indicadoresModel.erro} recarregarIndicadores={indicadoresModel.recarregar} />}
-        {pagina === 'cardapio' && <CardapioPage {...cardapioModel} estoque={estoqueModel.estoque} />}
-        {pagina === 'vendas' && <VendasPage {...vendasModel} estoque={estoqueModel.estoque} itens={cardapioModel.itens} />}
-        {pagina === 'indicadores' && <IndicadoresPage {...indicadoresModel} tema={escuro ? 'escuro' : 'claro'} />}
-        {paginaAtual === 'usuarios' && <UsuariosPage usuarioId={usuario.id} />}
+        {pagina === 'estoque' && (
+          <EstoquePage
+            {...estoqueModel}
+            {...historicoModel}
+            filtro={filtroEstoque}
+            setFiltro={setFiltroEstoque}
+            indicadores={indicadoresModel.indicadores}
+            carregandoIndicadores={indicadoresModel.carregando}
+            erroIndicadores={indicadoresModel.erro}
+            recarregarIndicadores={indicadoresModel.recarregar}
+          />
+        )}
+        {pagina === 'cardapio' && (
+          <CardapioPage
+            {...cardapioModel}
+            estoque={estoqueModel.estoque}
+          />
+        )}
+        {pagina === 'vendas' && (
+          <VendasPage
+            {...vendasModel}
+            estoque={estoqueModel.estoque}
+            itens={cardapioModel.itens}
+          />
+        )}
+        {pagina === 'indicadores' && (
+          <IndicadoresPage
+            {...indicadoresModel}
+            tema={escuro ? 'escuro' : 'claro'}
+          />
+        )}
+        {pagina === 'auditoria' && (
+          <AuditoriaPage {...auditoriaModel} />
+        )}
+        {paginaAtual === 'usuarios' && (
+          <UsuariosPage usuarioId={usuario.id} />
+        )}
       </main>
 
       {estoqueModel.painel && <PainelFormulario painel={estoqueModel.painel} fechar={estoqueModel.fecharPainel} />}

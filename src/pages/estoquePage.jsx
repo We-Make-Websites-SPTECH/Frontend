@@ -23,6 +23,10 @@ function Estoque({
   abrirNovoInsumo,
   editarInsumo,
   desativarInsumo,
+  historico,
+  carregandoHistorico,
+  erroHistorico,
+  recarregarHistorico,
   filtro,
   setFiltro,
 }) {
@@ -60,12 +64,17 @@ function Estoque({
     if (item.saldo < item.limite) {
       return { classe: styles.statusBaixo, texto: 'Estoque baixo' }
     }
-    return { classe: styles.statusNormal, texto: 'Normal' }
+    return { classe: styles.statusNormal, texto: 'Ativo' }
   }
 
   return (
     <section className={styles.conteudo}>
-      <HistoricoMovimentacoes />
+      <HistoricoMovimentacoes
+        historico={historico}
+        carregando={carregandoHistorico}
+        erro={erroHistorico}
+        aoRecarregar={recarregarHistorico}
+      />
 
       <div className={styles.cabecalhoPagina}>
         <div>
