@@ -80,6 +80,9 @@ function FormularioLogin({ aoEntrar }) {
       <button className={styles.botaoPrimario} type="submit" disabled={enviando}>
         {enviando ? 'Entrando...' : 'Entrar'}
       </button>
+      <a className={`${styles.botaoTexto} ${styles.esqueciSenha}`} href="#/recuperar-senha">
+        Esqueci minha senha
+      </a>
     </form>
   )
 }
