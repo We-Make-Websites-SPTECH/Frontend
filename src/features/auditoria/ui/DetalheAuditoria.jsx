@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import {
+  alinharListas,
   chavesComparacao,
+  ehListaSimples,
   lerJson,
   rotuloCampo,
   rotuloEntidade,
@@ -37,6 +39,14 @@ function Valor({ valor }) {
   }
 
   return <>{valor}</>
+}
+
+function normalizarSnapshot(valor, entidade) {
+  if (ehListaSimples(valor) && entidade === 'cargo') {
+    return { permissoes: valor }
+  }
+
+  return valor
 }
 
 function DetalheAuditoria({
@@ -103,8 +113,8 @@ function DetalheAuditoria({
     .split(',')
     .map((campo) => campo.trim())
     .filter(Boolean)
-  const antes = lerJson(detalhe?.dadosAnteriores)
-  const depois = lerJson(detalhe?.dadosNovos)
+  const antes = normalizarSnapshot(lerJson(detalhe?.dadosAnteriores), detalhe?.entidade)
+  const depois = normalizarSnapshot(lerJson(detalhe?.dadosNovos), detalhe?.entidade)
   const chaves = chavesComparacao(antes, depois)
 
   return (
@@ -216,15 +226,46 @@ function DetalheAuditoria({
                       </thead>
                       <tbody>
                         {chaves.map((chave) => {
-                          const valorAntes = valorLegivel(chave, antes?.[chave])
-                          const valorDepois = valorLegivel(chave, depois?.[chave])
-                          const mudou = valorMudou(antes?.[chave], depois?.[chave])
+                          const brutoAntes = antes?.[chave]
+                          const brutoDepois = depois?.[chave]
+                          const mudou = valorMudou(brutoAntes, brutoDepois)
+                          const compararPorLinha =
+                            (ehListaSimples(brutoAntes) && brutoAntes.length > 0)
+                            || (ehListaSimples(brutoDepois) && brutoDepois.length > 0)
+                          const linhasLista = compararPorLinha
+                            ? alinharListas(brutoAntes, brutoDepois)
+                            : null
 
                           return (
                             <tr key={chave} className={mudou ? styles.linhaAlterada : ''}>
                               <th scope="row">{rotuloCampo(chave)}</th>
-                              <td><Valor valor={valorAntes} /></td>
-                              <td><Valor valor={valorDepois} /></td>
+                              {linhasLista ? (
+                                <>
+                                  <td>
+                                    <ul className={`${styles.listaValores} ${styles.listaAlinhada}`}>
+                                      {linhasLista.map((linha, indice) => (
+                                        <li key={`antes-${indice}`}>
+                                          {valorLegivel(chave, linha.antes)}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </td>
+                                  <td>
+                                    <ul className={`${styles.listaValores} ${styles.listaAlinhada}`}>
+                                      {linhasLista.map((linha, indice) => (
+                                        <li key={`depois-${indice}`}>
+                                          {valorLegivel(chave, linha.depois)}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </td>
+                                </>
+                              ) : (
+                                <>
+                                  <td><Valor valor={valorLegivel(chave, brutoAntes)} /></td>
+                                  <td><Valor valor={valorLegivel(chave, brutoDepois)} /></td>
+                                </>
+                              )}
                             </tr>
                           )
                         })}
