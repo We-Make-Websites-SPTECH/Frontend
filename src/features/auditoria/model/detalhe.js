@@ -2,6 +2,8 @@ import { formatar } from '../../../shared/lib/formatar'
 
 const ROTULOS_ENTIDADE = {
   usuario: 'Usuário',
+  cargo: 'Cargo',
+  permissao: 'Permissão',
   insumo: 'Insumo',
   produto: 'Produto',
   receita: 'Receita',
@@ -13,6 +15,10 @@ const ROTULOS_CAMPO = {
   nome: 'Nome',
   email: 'E-mail',
   ativo: 'Ativo',
+  cargos: 'Cargos',
+  permissoes: 'Permissões',
+  descricao: 'Descrição',
+  fixo: 'Fixo',
   unidade_medida: 'Unidade de medida',
   percentual_perda: 'Percentual de perda',
   quantidade_atual: 'Quantidade atual',
@@ -126,6 +132,34 @@ export function chavesComparacao(antes, depois) {
 
 export function valorMudou(antes, depois) {
   return JSON.stringify(antes ?? null) !== JSON.stringify(depois ?? null)
+}
+
+export function ehListaSimples(valor) {
+  return Array.isArray(valor)
+    && valor.every((item) => item === null || typeof item !== 'object')
+}
+
+export function alinharListas(antes, depois) {
+  const listaAntes = Array.isArray(antes) ? antes : []
+  const listaDepois = Array.isArray(depois) ? depois : []
+  const pendentes = [...listaDepois]
+  const linhas = []
+
+  listaAntes.forEach((item) => {
+    const indice = pendentes.indexOf(item)
+
+    if (indice >= 0) {
+      pendentes.splice(indice, 1)
+    }
+
+    linhas.push({ antes: item, depois: indice >= 0 ? item : null })
+  })
+
+  pendentes.forEach((item) => {
+    linhas.push({ antes: null, depois: item })
+  })
+
+  return linhas
 }
 
 function paraData(valor) {

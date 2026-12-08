@@ -242,6 +242,10 @@
   padding-left: 14px;
 }
 
+.listaAlinhada li {
+  white-space: nowrap;
+}
+
 .carregando {
   margin: 0;
   color: var(--secundario);
