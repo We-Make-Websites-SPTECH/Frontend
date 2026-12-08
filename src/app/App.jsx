@@ -15,6 +15,7 @@ import CardapioPage from '../pages/cardapioPage'
 import EstoquePage from '../pages/estoquePage'
 import IndicadoresPage from '../pages/indicadoresPage'
 import LoginPage from '../pages/loginPage'
+import RecuperacaoSenhaPage from '../pages/recuperacaoSenhaPage'
 import UsuariosPage from '../pages/usuariosPage'
 import VendasPage from '../pages/vendasPage'
 import { ehAdministrador } from '../entities/usuario/usuario.api'
@@ -55,6 +56,16 @@ function lerTemaInicial() {
 
 function App() {
   const [usuario, setUsuario] = useState(lerUsuarioSalvo)
+  const [paginaAcesso, setPaginaAcesso] = useState(() => window.location.hash)
+
+  useEffect(() => {
+    function atualizarPaginaAcesso() {
+      setPaginaAcesso(window.location.hash)
+    }
+
+    window.addEventListener('hashchange', atualizarPaginaAcesso)
+    return () => window.removeEventListener('hashchange', atualizarPaginaAcesso)
+  }, [])
 
   function entrar(dados) {
     localStorage.setItem('usuarioLogado', 'true')
@@ -72,7 +83,12 @@ function App() {
     setUsuario(null)
   }
 
+  if (!usuario && paginaAcesso === '#/recuperar-senha') {
+    return <RecuperacaoSenhaPage />
+  }
+
   if (!usuario) return <LoginPage aoEntrar={entrar} />
+
   return <Painel usuario={usuario} aoSair={sair} />
 }
 
